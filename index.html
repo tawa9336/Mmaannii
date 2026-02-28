@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>ئەپی مانی</title>
+    <style>
+        html, body {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            background-color: #0f172a; display: flex; justify-content: center;
+            align-items: center; overflow: hidden; font-family: 'Tahoma', sans-serif;
+            -webkit-user-select: none;
+        }
+        .card {
+            background: #1e293b; width: 92%; max-width: 380px;
+            padding: 25px 20px; border-radius: 25px; border: 2px solid #10b981;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5); text-align: center; color: white;
+        }
+        h1 { color: #10b981; margin: 0 0 5px 0; font-size: 26px; }
+        .dev-tag { color: #fbbf24; font-size: 14px; margin-bottom: 20px; display: block; }
+        .input-group { display: flex; gap: 12px; margin-bottom: 20px; }
+        .input-field { flex: 1; }
+        .input-field label { display: block; color: #94a3b8; font-size: 12px; margin-bottom: 8px; }
+        input {
+            width: 100%; padding: 15px 5px; background: #0f172a;
+            border: 1px solid #334155; border-radius: 12px; color: #fbbf24; 
+            font-size: 20px; font-weight: bold; text-align: center; outline: none;
+        }
+        .btn-main {
+            width: 100%; padding: 16px; background: #10b981; border: none;
+            color: white; font-weight: bold; border-radius: 15px; font-size: 18px;
+            cursor: pointer; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+        .result-box {
+            display: none; background: rgba(15, 23, 42, 0.9);
+            border-radius: 15px; padding: 12px; margin-top: 15px; border: 1px solid #10b981;
+        }
+        .res-line {
+            display: flex; justify-content: space-between; padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .res-label { color: #94a3b8; font-size: 13px; }
+        .res-value { color: #fbbf24; font-weight: bold; font-size: 14px; }
+        .next-birthday {
+            background: rgba(251, 191, 36, 0.1); color: #fbbf24; padding: 10px;
+            border-radius: 10px; margin-top: 10px; font-size: 13px; font-weight: bold;
+            border: 1px dashed #fbbf24;
+        }
+        .action-btns { display: flex; gap: 10px; margin-top: 15px; }
+        .btn-action {
+            flex: 1; padding: 12px; border: none; border-radius: 10px;
+            color: white; font-weight: bold; font-size: 13px; cursor: pointer;
+        }
+        .btn-copy { background: #4f46e5; }
+        .btn-share { background: #db2777; }
+        .footer { margin-top: 20px; color: #475569; font-size: 11px; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h1>ژمێریاری تەمەن</h1>
+    <span class="dev-tag">دروستکراوە لەلایەن مانی ✨</span>
+    <div class="input-group">
+        <div class="input-field"><label>ڕۆژ</label><input type="number" id="d" placeholder="11" inputmode="numeric"></div>
+        <div class="input-field"><label>مانگ</label><input type="number" id="m" placeholder="05" inputmode="numeric"></div>
+        <div class="input-field"><label>ساڵ</label><input type="number" id="y" placeholder="2007" inputmode="numeric"></div>
+    </div>
+    <button class="btn-main" onclick="calc()">ئەنجامەکە ببینە 🚀</button>
+    <div id="res" class="result-box">
+        <div class="res-line"><span class="res-label">🗓 تەمەنت:</span><span id="ageV" class="res-value"></span></div>
+        <div class="res-line"><span class="res-label">📅 ڕۆژی لەدایکبوون:</span><span id="dayV" class="res-value"></span></div>
+        <div class="res-line"><span class="res-label">🌙 مانگی کوردی:</span><span id="mKuV" class="res-value"></span></div>
+        <div class="res-line"><span class="res-label">🌍 مانگی ئینگلیزی:</span><span id="mEnV" class="res-value"></span></div>
+        <div class="res-line"><span class="res-label">✨ بورجەکەت:</span><span id="zdV" class="res-value"></span></div>
+        <div id="nextV" class="next-birthday"></div>
+        <div class="action-btns">
+            <button class="btn-action btn-copy" onclick="copyResult()">📋 کۆپی</button>
+            <button class="btn-action btn-share" onclick="shareResult()">🚀 ناردن</button>
+        </div>
+    </div>
+    <div class="footer">هەموو مافەکان پارێزراوە بۆ مانی - Mani</div>
+</div>
+
+<script>
+    let shareText = "";
+    function calc() {
+        const d = parseInt(document.getElementById('d').value);
+        const m = parseInt(document.getElementById('m').value);
+        const y = parseInt(document.getElementById('y').value);
+        if(!d || !m || !y) return alert("تکایە هەموو خانەکان پڕ بکەرەوە");
+        const today = new Date();
+        const bDate = new Date(y, m-1, d);
+        const dKu = ["یەکشەممە", "دووشەممە", "سێشەممە", "چوارشەممە", "پێنجشەممە", "هەینی", "شەممە"];
+        const mKu = ["ڕێبەندان", "ڕەشەمێ", "نەورۆز", "گوڵان", "جۆزەردان", "پووشپەڕ", "گەلاوێژ", "خەرمانان", "ڕەزبەر", "گەڵارێزان", "سەرماوەز", "بەفرانبار"];
+        const mEn = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        let yy = today.getFullYear() - y;
+        let mm = today.getMonth() - (m-1);
+        let dd = today.getDate() - d;
+        if (dd < 0) { mm--; dd += new Date(today.getFullYear(), today.getMonth(), 0).getDate(); }
+        if (mm < 0) { yy--; mm += 12; }
+        function getZ(day, month) {
+            if((month==3 && day>=21)||(month==4 && day<=19)) return "بەرخ ♈";
+            if((month==4 && day>=20)||(month==5 && day<=20)) return "گا ♉";
+            if((month==5 && day>=21)||(month==6 && day<=20)) return "دووانە ♊";
+            if((month==6 && day>=21)||(month==7 && day<=22)) return "قڕژاڵ ♋";
+            if((month==7 && day>=23)||(month==8 && day<=22)) return "شێر ♌";
+            if((month==8 && day>=23)||(month==9 && day<=22)) return "فەریک ♍";
+            if((month==9 && day>=23)||(month==10 && day<=22)) return "تەرازوو ♎";
+            if((month==10 && day>=23)||(month==11 && day<=21)) return "دووپشک ♏";
+            if((month==11 && day>=22)||(month==12 && day<=21)) return "کەوان ♐";
+            if((month==12 && day>=22)||(month==1 && day<=19)) return "گیسک ♑";
+            if((month==1 && day>=20)||(month==2 && day<=18)) return "سەتڵ ♒";
+            return "نەهەنگ ♓";
+        }
+        let nextB = new Date(today.getFullYear(), m-1, d);
+        if (today > nextB) nextB.setFullYear(today.getFullYear() + 1);
+        const diffDays = Math.ceil((nextB - today) / (1000 * 60 * 60 * 24));
+        const ageText = `${yy} ساڵ و ${mm} مانگ و ${dd} ڕۆژ`;
+        document.getElementById('ageV').innerText = ageText;
+        document.getElementById('dayV').innerText = dKu[bDate.getDay()];
+        document.getElementById('mKuV').innerText = mKu[m-1];
+        document.getElementById('mEnV').innerText = mEn[m-1];
+        document.getElementById('zdV').innerText = getZ(d, m);
+        document.getElementById('nextV').innerText = `🎂 ${diffDays} ڕۆژی ماوە بۆ یادی لەدایکبوونت`;
+        document.getElementById('res').style.display = 'block';
+        shareText = `📊 ئەنجامی تەمەن لە ئەپی مانی:\n• تەمەن: ${ageText}\n• ڕۆژ: ${dKu[bDate.getDay()]}\n• مانگی کوردی: ${mKu[m-1]}\n• بورج: ${getZ(d,m)}\n• ماوە بۆ یادی لەدایکبوون: ${diffDays} ڕۆژ\n\n✨ دروستکراوە لەلایەن مانی`;
+    }
+    function copyResult() {
+        const tempInput = document.createElement("textarea");
+        tempInput.value = shareText;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand("copy");
+        document.body.removeChild(tempInput);
+        alert("کۆپی کرا! ✅");
+    }
+    function shareResult() {
+        if (navigator.share) { navigator.share({ text: shareText }); } else { copyResult(); }
+    }
+</script>
+</body>
+</html>
